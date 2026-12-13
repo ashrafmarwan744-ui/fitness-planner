@@ -1,4 +1,4 @@
-mport streamlit as st
+import streamlit as st
 import datetime
 
 st.set_page_config(page_title="Daily Fitness & Calorie Planner", page_icon="💪")
