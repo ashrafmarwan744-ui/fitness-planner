@@ -26,30 +26,53 @@ def find_asset(candidates):
   return None
 
 
-def inject_theme_css():
+TAB_BACKGROUNDS = {
+    "Goal": ["banner.jpg", "assets/banner.jpg"],
+    "Meals": ["calories_card.jpg", "assets/calories_card.jpg"],
+    "Workouts": ["run_card.jpg", "assets/run_card.jpg"],
+    "Steps": ["steps_card.jpg", "assets/steps_card.jpg"],
+    "Water": ["water_card.jpg", "assets/water_card.jpg"],
+    "Summary": ["summary_card.jpg", "assets/summary_card.jpg"],
+}
+
+
+def inject_theme_css(bg_image_file):
+  encoded_bg = get_base64_image(bg_image_file)
+  if encoded_bg:
+    bg_layer = (
+        f'linear-gradient(135deg, rgba(9, 8, 22, 0.84) 0%, rgba(18, 12, 38, 0.78) 50%, rgba(9, 8, 22, 0.90) 100%), '
+        f'url("data:image/jpeg;base64,{encoded_bg}")'
+    )
+  else:
+    bg_layer = (
+        "radial-gradient(circle at 15% 15%, rgba(124, 58, 237, 0.25), transparent 45%),"
+        " radial-gradient(circle at 85% 20%, rgba(217, 70, 239, 0.16), transparent 40%),"
+        " linear-gradient(180deg, #0b0a1a 0%, #120f26 100%)"
+    )
+
   st.markdown(
-      """
+      f"""
         <style>
-        /* Clean dark gradient background — no banner image behind every page */
-        .stApp {
-            background:
-                radial-gradient(circle at 15% 15%, rgba(124, 58, 237, 0.22), transparent 45%),
-                radial-gradient(circle at 85% 20%, rgba(217, 70, 239, 0.14), transparent 40%),
-                linear-gradient(180deg, #0b0a1a 0%, #120f26 100%);
+        .stApp {{
+            background-image: {bg_layer};
+            background-size: cover;
+            background-position: center center;
             background-attachment: fixed;
+            background-repeat: no-repeat;
             color: #f3f4f6;
-        }
-        .block-container {
+        }}
+        .block-container {{
             padding-top: 1.4rem;
             padding-bottom: 3rem;
             max-width: 1280px;
-        }
-        .dash-header {
+        }}
+        .dash-header {{
             display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 16px;
-            background: rgba(24, 21, 48, 0.78);
+            flex-wrap: wrap;
+            gap: 14px;
+            background: rgba(20, 17, 42, 0.72);
             backdrop-filter: blur(14px);
             -webkit-backdrop-filter: blur(14px);
             border: 1px solid rgba(168, 85, 247, 0.30);
@@ -57,19 +80,19 @@ def inject_theme_css():
             padding: 18px 24px;
             margin-bottom: 18px;
             box-shadow: 0 12px 32px rgba(0, 0, 0, 0.38);
-        }
-        .dash-title {
+        }}
+        .dash-title {{
             font-size: 30px;
             font-weight: 800;
             margin: 0;
             color: #ffffff;
-        }
-        .dash-subtitle {
+        }}
+        .dash-subtitle {{
             font-size: 14px;
-            color: #b4b2d1;
+            color: #c4c2dc;
             margin: 4px 0 0 0;
-        }
-        .badge-pill {
+        }}
+        .badge-pill {{
             background: linear-gradient(90deg, #7c3aed, #c026d3);
             color: #ffffff;
             padding: 8px 16px;
@@ -77,122 +100,60 @@ def inject_theme_css():
             font-size: 13px;
             font-weight: 700;
             white-space: nowrap;
-        }
-        div[data-testid="stTabBar"] {
-            background: rgba(22, 19, 44, 0.80);
+        }}
+        .kpi-card {{
+            background: rgba(22, 19, 46, 0.72);
             backdrop-filter: blur(12px);
-            border-radius: 14px;
-            padding: 6px;
-            border: 1px solid rgba(168, 85, 247, 0.25);
-            margin-bottom: 20px;
-        }
-        button[data-baseweb="tab"] {
-            border-radius: 10px !important;
-            color: #c4c2dc !important;
-            font-weight: 600 !important;
-        }
-        button[data-baseweb="tab"][aria-selected="true"] {
-            background: linear-gradient(90deg, #7c3aed, #a855f7) !important;
-            color: #ffffff !important;
-        }
-        .kpi-card {
-            background: rgba(26, 23, 52, 0.78);
-            backdrop-filter: blur(12px);
-            border: 1px solid rgba(168, 85, 247, 0.26);
+            border: 1px solid rgba(168, 85, 247, 0.28);
             border-radius: 16px;
             padding: 18px 20px;
-            margin-bottom: 14px;
+            margin-bottom: 16px;
             box-shadow: 0 8px 24px rgba(0, 0, 0, 0.30);
-        }
-        .kpi-label {
+        }}
+        .kpi-label {{
             font-size: 13px;
-            color: #a5a3c2;
+            color: #b4b2d1;
             margin-bottom: 6px;
-        }
-        .kpi-value {
+        }}
+        .kpi-value {{
             font-size: 28px;
             font-weight: 800;
             color: #ffffff;
             margin: 0;
-        }
-        .kpi-sub {
+        }}
+        .kpi-sub {{
             font-size: 12px;
-            color: #c084fc;
+            color: #d8b4fe;
             margin-top: 6px;
-        }
-        /* Background image banner behind section text */
-        .section-bg-banner {
-            position: relative;
-            border-radius: 18px;
-            overflow: hidden;
-            border: 1px solid rgba(168, 85, 247, 0.35);
-            margin-bottom: 18px;
-            padding: 40px 28px;
-            background-size: cover;
-            background-position: center;
-            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.38);
-        }
-        .section-bg-banner h2 {
-            margin: 0 0 8px 0;
-            font-size: 30px;
-            font-weight: 800;
-            color: #ffffff;
-            text-shadow: 0 2px 12px rgba(0, 0, 0, 0.65);
-        }
-        .section-bg-banner p {
-            margin: 0;
-            font-size: 15px;
-            color: #e5e7eb;
-            max-width: 680px;
-            text-shadow: 0 1px 8px rgba(0, 0, 0, 0.65);
-        }
-        div[data-testid="stForm"], .stForm {
-            background: rgba(24, 21, 48, 0.76) !important;
+        }}
+        div[data-testid="stForm"], .stForm {{
+            background: rgba(20, 17, 42, 0.72) !important;
             backdrop-filter: blur(14px) !important;
             border: 1px solid rgba(168, 85, 247, 0.28) !important;
             border-radius: 16px !important;
             padding: 22px !important;
-        }
-        div[data-testid="stFormSubmitButton"] button, .stButton > button {
+        }}
+        div[data-testid="stFormSubmitButton"] button, .stButton > button {{
             background: linear-gradient(90deg, #7c3aed 0%, #a855f7 60%, #d946ef 100%) !important;
             color: #ffffff !important;
             font-weight: 700 !important;
             border: none !important;
             border-radius: 10px !important;
-            padding: 10px 22px !important;
-        }
+            padding: 9px 18px !important;
+            width: 100%;
+        }}
+        div[data-testid="stFormSubmitButton"] button {{
+            width: auto;
+            padding: 10px 24px !important;
+        }}
         </style>
         """,
       unsafe_allow_html=True,
   )
 
 
-def render_bg_header(title, subtitle, image_candidates):
-  path = find_asset(image_candidates)
-  encoded = get_base64_image(path)
-  if encoded:
-    bg_style = (
-        f"background-image: linear-gradient(90deg, rgba(11, 10, 26, 0.88) 0%, rgba(18, 14, 40, 0.55) 100%), "
-        f'url("data:image/jpeg;base64,{encoded}");'
-    )
-  else:
-    bg_style = (
-        "background: linear-gradient(135deg, rgba(124, 58, 237, 0.35), rgba(24, 21, 48, 0.90));"
-    )
-
-  st.markdown(
-      f"""
-        <div class="section-bg-banner" style='{bg_style}'>
-            <h2>{title}</h2>
-            <p>{subtitle}</p>
-        </div>
-        """,
-      unsafe_allow_html=True,
-  )
-
-
-inject_theme_css()
-
+if "active_tab" not in st.session_state:
+  st.session_state.active_tab = "Goal"
 if "target_calories" not in st.session_state:
   st.session_state.target_calories = 2500
 if "meals" not in st.session_state:
@@ -205,6 +166,9 @@ if "water" not in st.session_state:
   st.session_state.water = 0.0
 if "weight" not in st.session_state:
   st.session_state.weight = 75
+
+bg_path = find_asset(TAB_BACKGROUNDS[st.session_state.active_tab])
+inject_theme_css(bg_path)
 
 total_eaten = sum(m["calories"] for m in st.session_state.meals)
 total_protein = sum(m["protein"] for m in st.session_state.meals)
@@ -246,22 +210,23 @@ with k4:
       unsafe_allow_html=True,
   )
 
-tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs(
-    ["Goal", "Meals", "Workouts", "Steps", "Water", "Summary"]
-)
+nav_cols = st.columns(6)
+for i, tab_name in enumerate(TAB_BACKGROUNDS.keys()):
+  with nav_cols[i]:
+    label = f"● {tab_name}" if st.session_state.active_tab == tab_name else tab_name
+    if st.button(label, key=f"nav_{tab_name}"):
+      st.session_state.active_tab = tab_name
+      st.rerun()
 
-with tab1:
-  render_bg_header(
-      "Goal Calculator",
-      "Calculate your daily BMR, TDEE, and personalized calorie target.",
-      ["banner.jpg", "assets/banner.jpg"],
-  )
+st.markdown("<br>", unsafe_allow_html=True)
+current_tab = st.session_state.active_tab
+
+if current_tab == "Goal":
+  st.subheader("Goal Calculator")
   with st.form("calc_form"):
     col1, col2 = st.columns(2)
     with col1:
-      weight = st.number_input(
-          "Weight (kg)", min_value=30, max_value=250, value=st.session_state.weight
-      )
+      weight = st.number_input("Weight (kg)", min_value=30, max_value=250, value=st.session_state.weight)
       age = st.number_input("Age", min_value=10, max_value=100, value=20)
     with col2:
       height = st.number_input("Height (cm)", min_value=100, max_value=250, value=180)
@@ -275,145 +240,74 @@ with tab1:
         "Goal",
         ["Maintain Weight", "Lose Weight (-500 kcal)", "Gain Muscle (+500 kcal)"],
     )
-    submitted = st.form_submit_button("Calculate Target")
+    if st.form_submit_button("Calculate Target"):
+      st.session_state.weight = weight
+      bmr = (10 * weight + 6.25 * height - 5 * age + 5) if gender == "Male" else (10 * weight + 6.25 * height - 5 * age - 161)
+      multipliers = {"Sedentary": 1.2, "Lightly active": 1.375, "Moderately active": 1.55, "Very active": 1.725, "Extra active": 1.9}
+      tdee = bmr * multipliers[activity]
+      st.session_state.target_calories = int(tdee - 500) if "Lose" in goal else int(tdee + 500) if "Gain" in goal else int(tdee)
+      st.success(f"Daily Target updated: {st.session_state.target_calories} kcal")
 
-  if submitted:
-    st.session_state.weight = weight
-    bmr = (
-        (10 * weight + 6.25 * height - 5 * age + 5)
-        if gender == "Male"
-        else (10 * weight + 6.25 * height - 5 * age - 161)
-    )
-    multipliers = {
-        "Sedentary": 1.2,
-        "Lightly active": 1.375,
-        "Moderately active": 1.55,
-        "Very active": 1.725,
-        "Extra active": 1.9,
-    }
-    tdee = bmr * multipliers[activity]
-    if "Lose" in goal:
-      st.session_state.target_calories = int(tdee - 500)
-    elif "Gain" in goal:
-      st.session_state.target_calories = int(tdee + 500)
-    else:
-      st.session_state.target_calories = int(tdee)
-    st.success(f"Daily Target updated: {st.session_state.target_calories} kcal")
-
-with tab2:
-  # صورة الوجبات موجودة ورا الكلام مباشرة
-  render_bg_header(
-      "Log Your Meals",
-      "Track your daily calories, protein intake, and meals in real time.",
-      ["calories_card.jpg", "assets/calories_card.jpg"],
-  )
+elif current_tab == "Meals":
+  st.subheader("Log Your Meals")
   with st.form("meal_form"):
     c1, c2, c3 = st.columns(3)
-    with c1:
-      meal_name = st.text_input("Meal Name", placeholder="e.g. Chicken & Rice")
-    with c2:
-      meal_cals = st.number_input("Calories (kcal)", min_value=0, value=450)
-    with c3:
-      meal_protein = st.number_input("Protein (g)", min_value=0, value=35)
-    add_meal = st.form_submit_button("Add Meal")
-
-  if add_meal and meal_name.strip():
-    st.session_state.meals.append(
-        {"name": meal_name.strip(), "calories": meal_cals, "protein": meal_protein}
-    )
-    st.rerun()
+    meal_name = c1.text_input("Meal Name", placeholder="e.g. Chicken & Rice")
+    meal_cals = c2.number_input("Calories (kcal)", min_value=0, value=450)
+    meal_protein = c3.number_input("Protein (g)", min_value=0, value=35)
+    if st.form_submit_button("Add Meal") and meal_name.strip():
+      st.session_state.meals.append({"name": meal_name.strip(), "calories": meal_cals, "protein": meal_protein})
+      st.rerun()
 
   if st.session_state.meals:
     st.markdown("### Today's Meals")
     for idx, m in enumerate(st.session_state.meals):
-      col_a, col_b = st.columns([5, 1])
-      col_a.write(
-          f"- **{m['name']}**: {m['calories']} kcal | {m['protein']}g protein"
-      )
+      col_a, col_b = st.columns([6, 1])
+      col_a.write(f"- **{m['name']}**: {m['calories']} kcal | {m['protein']}g protein")
       if col_b.button("Remove", key=f"del_meal_{idx}"):
         st.session_state.meals.pop(idx)
         st.rerun()
 
-with tab3:
-  render_bg_header(
-      "Workouts & Training",
-      "Log your exercises, duration, and total calories burned.",
-      ["run_card.jpg", "assets/run_card.jpg"],
-  )
+elif current_tab == "Workouts":
+  st.subheader("Workouts & Training")
   with st.form("workout_form"):
     c1, c2, c3 = st.columns(3)
-    with c1:
-      workout_name = st.text_input("Exercise", placeholder="e.g. Running")
-    with c2:
-      duration = st.number_input("Duration (min)", min_value=1, value=30)
-    with c3:
-      burned = st.number_input("Calories Burned", min_value=0, value=250)
-    add_workout = st.form_submit_button("Log Workout")
-
-  if add_workout and workout_name.strip():
-    st.session_state.workouts.append(
-        {"name": workout_name.strip(), "duration": duration, "burned": burned}
-    )
-    st.rerun()
+    workout_name = c1.text_input("Exercise", placeholder="e.g. Running")
+    duration = c2.number_input("Duration (min)", min_value=1, value=30)
+    burned = c3.number_input("Calories Burned", min_value=0, value=250)
+    if st.form_submit_button("Log Workout") and workout_name.strip():
+      st.session_state.workouts.append({"name": workout_name.strip(), "duration": duration, "burned": burned})
+      st.rerun()
 
   if st.session_state.workouts:
     st.markdown("### Today's Workouts")
     for idx, w in enumerate(st.session_state.workouts):
-      col_a, col_b = st.columns([5, 1])
-      col_a.write(
-          f"- **{w['name']}**: {w['duration']} min | {w['burned']} kcal burned"
-      )
+      col_a, col_b = st.columns([6, 1])
+      col_a.write(f"- **{w['name']}**: {w['duration']} min | {w['burned']} kcal burned")
       if col_b.button("Remove", key=f"del_workout_{idx}"):
         st.session_state.workouts.pop(idx)
         st.rerun()
 
-with tab4:
-  render_bg_header(
-      "Steps Tracker",
-      "Monitor your daily walking goal and stay active.",
-      ["steps_card.jpg", "assets/steps_card.jpg"],
-  )
+elif current_tab == "Steps":
+  st.subheader("Steps Tracker")
   with st.form("steps_form"):
-    steps_input = st.number_input(
-        "Today's Steps", min_value=0, value=st.session_state.steps, step=500
-    )
+    steps_input = st.number_input("Today's Steps", min_value=0, value=st.session_state.steps, step=500)
     if st.form_submit_button("Update Steps"):
       st.session_state.steps = steps_input
       st.success(f"Updated Steps: {st.session_state.steps:,}")
 
-with tab5:
-  render_bg_header(
-      "Water Intake",
-      "Track your daily hydration in liters.",
-      ["water_card.jpg", "assets/water_card.jpg"],
-  )
+elif current_tab == "Water":
+  st.subheader("Water Intake")
   with st.form("water_form"):
-    water_input = st.number_input(
-        "Water Consumed (Liters)",
-        min_value=0.0,
-        max_value=15.0,
-        value=st.session_state.water,
-        step=0.25,
-    )
+    water_input = st.number_input("Water Consumed (Liters)", min_value=0.0, max_value=15.0, value=st.session_state.water, step=0.25)
     if st.form_submit_button("Update Water"):
       st.session_state.water = water_input
       st.success(f"Water Intake: {st.session_state.water} L")
 
-with tab6:
-  render_bg_header(
-      "Daily Summary",
-      "Your complete calorie balance, protein, steps, and hydration overview.",
-      ["summary_card.jpg", "assets/summary_card.jpg"],
-  )
-  progress = (
-      min(total_eaten / st.session_state.target_calories, 1.0)
-      if st.session_state.target_calories > 0
-      else 0.0
-  )
-  st.progress(
-      progress,
-      text=f"Calorie Goal Progress: {int(progress * 100)}% ({total_eaten} / {st.session_state.target_calories} kcal)",
-  )
+elif current_tab == "Summary":
+  st.subheader("Daily Summary")
+  progress = min(total_eaten / st.session_state.target_calories, 1.0) if st.session_state.target_calories > 0 else 0.0
+  st.progress(progress, text=f"Calorie Goal Progress: {int(progress * 100)}% ({total_eaten} / {st.session_state.target_calories} kcal)")
 
   c1, c2, c3, c4 = st.columns(4)
   c1.metric("Target Calories", f"{st.session_state.target_calories} kcal")
