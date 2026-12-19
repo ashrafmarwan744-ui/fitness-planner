@@ -8,6 +8,94 @@ st.set_page_config(
     initial_sidebar_state="collapsed",
 )
 
+# ===== WELCOME LANDING PAGE =====
+
+if "show_dashboard" not in st.session_state:
+    st.session_state.show_dashboard = False
+
+if not st.session_state.show_dashboard:
+
+    st.markdown("""
+    <style>
+    .stApp {
+        background:
+        radial-gradient(circle at 80% 20%,
+        #35105d 0%, transparent 40%),
+        linear-gradient(135deg, #080711, #140b24);
+    }
+
+    .block-container {
+        padding-top: 5rem;
+    }
+
+    .hero-title {
+        font-size: 48px;
+        font-weight: 900;
+        color: white;
+        line-height: 1.2;
+    }
+
+    .hero-title span {
+        color: #b56aff;
+    }
+
+    .hero-text {
+        color: #c5b5d9;
+        font-size: 18px;
+        line-height: 1.8;
+    }
+
+    .hero-tag {
+        color: #c084fc;
+        letter-spacing: 3px;
+        font-weight: bold;
+    }
+
+    div.stButton > button {
+        background: linear-gradient(90deg,
+        #7026c9, #b44aff);
+        color: white;
+        border: none;
+        border-radius: 12px;
+        padding: 15px 30px;
+        font-weight: bold;
+        font-size: 18px;
+    }
+    </style>
+    """, unsafe_allow_html=True)
+
+    left, right = st.columns([1.2, 0.8],
+                             vertical_alignment="center")
+
+    with left:
+        st.markdown("""
+        <div class="hero-tag">
+        ✦ YOUR PERSONAL AI FITNESS COACH
+        </div>
+
+        <div class="hero-title">
+        TRANSFORM YOUR BODY
+        <span>WITH AI</span>
+        </div>
+
+        <p class="hero-text">
+        Train smarter. Eat better.
+        Track your calories and achieve
+        your fitness goals with intelligence.
+        </p>
+        """, unsafe_allow_html=True)
+
+        if st.button("START YOUR JOURNEY →"):
+            st.session_state.show_dashboard = True
+            st.rerun()
+
+    with right:
+        st.image("banner.jpg", use_container_width=True)
+
+    st.stop()
+
+# ===== END LANDING PAGE =====
+
 
 def get_base64_image(image_file):
   if not image_file or not os.path.exists(image_file):
