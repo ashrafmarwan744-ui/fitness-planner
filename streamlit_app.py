@@ -124,7 +124,6 @@ for i, tab_name in enumerate(TAB_BACKGROUNDS.keys()):
 
 st.write("")
 current_tab = st.session_state.active_tab
-
 if current_tab == "Goal":
     st.subheader("Goal Calculator")
     with st.form("calc_form"):
@@ -151,15 +150,44 @@ elif current_tab == "Meals":
         if card_path:
             st.image(card_path, use_container_width=True)
     with right:
-        st.subheader("Log Your Meals & Macros")
+        st.subheader("Smart Meal Suggestions & Logger")
+        SUGGESTED_MEALS = {
+            "4 Eggs + 80g Oats + 1 Banana (Breakfast)": {"cals": 560, "p": 32, "c": 68, "f": 18},
+            "250g Cottage Cheese (Quraish) + 2 Toast + Olive Oil": {"cals": 420, "p": 34, "c": 32, "f": 16},
+            "200g Grilled Chicken Breast + 150g Cooked Rice": {"cals": 520, "p": 48, "c": 58, "f": 8},
+            "200g Lean Minced Beef + 200g Baked Potatoes": {"cals": 580, "p": 44, "c": 46, "f": 22},
+            "1 Can Tuna (Drained) + Green Salad + 1 Baladi Bread": {"cals": 390, "p": 32, "c": 45, "f": 6},
+            "200g Grilled Tilapia Fish + 150g Rice + Salad": {"cals": 460, "p": 42, "c": 55, "f": 6},
+            "1 Scoop Whey Protein + 250ml Milk + 30g Peanut Butter": {"cals": 450, "p": 38, "c": 24, "f": 21},
+            "Greek Yogurt (200g) + 30g Almonds + Honey": {"cals": 360, "p": 22, "c": 26, "f": 18},
+        }
+        with st.expander("🍽️ Quick Add from Suggested Healthy Meals", expanded=True):
+            selected_meal = st.selectbox("Choose a suggested meal:", list(SUGGESTED_MEALS.keys()))
+            info = SUGGESTED_MEALS[selected_meal]
+            m1, m2, m3, m4 = st.columns(4)
+            m1.metric("Calories", f"{info['cals']} kcal")
+            m2.metric("Protein", f"{info['p']} g")
+            m3.metric("Carbs", f"{info['c']} g")
+            m4.metric("Fats", f"{info['f']} g")
+            if st.button("➕ Log This Suggested Meal", use_container_width=True):
+                st.session_state.meals.append({
+                    "name": selected_meal.split(" (")[0],
+                    "calories": info["cals"],
+                    "protein": info["p"],
+                    "carbs": info["c"],
+                    "fats": info["f"],
+                })
+                st.rerun()
+
+        st.markdown("#### Or Log a Custom Meal")
         with st.form("meal_form"):
-            meal_name = st.text_input("Meal Name", placeholder="e.g. Chicken & Rice")
+            meal_name = st.text_input("Meal Name", placeholder="e.g. Custom Meal")
             c1, c2, c3, c4 = st.columns(4)
             meal_cals = c1.number_input("Calories (kcal)", min_value=0, value=450)
             meal_protein = c2.number_input("Protein (g)", min_value=0, value=35)
             meal_carbs = c3.number_input("Carbs (g)", min_value=0, value=50)
             meal_fats = c4.number_input("Fats (g)", min_value=0, value=10)
-            if st.form_submit_button("Add Meal") and meal_name.strip():
+            if st.form_submit_button("Add Custom Meal") and meal_name.strip():
                 st.session_state.meals.append({
                     "name": meal_name.strip(),
                     "calories": meal_cals,
@@ -168,8 +196,9 @@ elif current_tab == "Meals":
                     "fats": meal_fats,
                 })
                 st.rerun()
+
         if st.session_state.meals:
-            st.subheader("Today's Meals")
+            st.subheader("Today's Logged Meals")
             for idx, m in enumerate(st.session_state.meals):
                 col_a, col_b = st.columns([5, 1])
                 col_a.write(
@@ -179,6 +208,7 @@ elif current_tab == "Meals":
                 if col_b.button("Remove", key=f"del_meal_{idx}"):
                     st.session_state.meals.pop(idx)
                     st.rerun()
+
 elif current_tab == "Workouts":
     left, right = st.columns([1, 1.5])
     with left:
@@ -239,7 +269,6 @@ elif current_tab == "Water":
             if st.form_submit_button("Update Water"):
                 st.session_state.water = water_input
                 st.rerun()
-
 elif current_tab == "AI Coach":
     st.subheader("AI Fitness & Nutrition Coach")
     st.caption("Smart Macro Targets, Interactive Workout Splits & Meal Distribution")
@@ -342,3 +371,25 @@ elif current_tab == "Summary":
             st.image(card_path, use_container_width=True)
     with right:
         st.subheader("Daily Summary")
+        progress = min(total_eaten / st.session_state.target_calories, 1.0) if st.session_state.target_calories > 0 else 0.0
+        st.progress(progress, text=f"Calorie Goal Progress: {int(progress * 100)}% ({total_eaten} / {st.session_state.target_calories} kcal)")
+        c1, c2 = st.columns(2)
+        c1.metric("Target Calories", f"{st.session_state.target_calories} kcal")
+        c2.metric("Calories Eaten", f"{total_eaten} kcal")
+        c3, c4 = st.columns(2)
+        c3.metric("Calories Burned", f"{total_burned} kcal")
+        c4.metric("Remaining Balance", f"{remaining} kcal")
+        c5, c6, c7 = st.columns(3)
+        c5.metric("Total Protein", f"{total_protein} g")
+        c6.metric("Total Carbs", f"{total_carbs} g")
+        c7.metric("Total Fats", f"{total_fats} g")
+        c8, c9 = st.columns(2)
+        c8.metric("Steps", f"{st.session_state.steps:,}")
+        c9.metric("Water", f"{st.session_state.water} L")
+        st.divider()
+        if st.button("Reset Day", use_container_width=True):
+            st.session_state.meals = []
+            st.session_state.workouts = []
+            st.session_state.steps = 0
+            st.session_state.water = 0.0
+            st.rerun()
