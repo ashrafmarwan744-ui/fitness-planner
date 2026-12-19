@@ -8,93 +8,154 @@ st.set_page_config(
     initial_sidebar_state="collapsed",
 )
 
-# ===== WELCOME LANDING PAGE =====
+
+# ===== FULL SCREEN FITNESS LANDING PAGE =====
 
 if "show_dashboard" not in st.session_state:
     st.session_state.show_dashboard = False
 
 if not st.session_state.show_dashboard:
 
+    image_base64 = get_base64_image("banner.jpg")
+
     st.markdown("""
     <style>
+    #MainMenu, footer, header {
+        visibility: hidden;
+    }
+
     .stApp {
-        background:
-        radial-gradient(circle at 80% 20%,
-        #35105d 0%, transparent 40%),
-        linear-gradient(135deg, #080711, #140b24);
+        background: #080711;
     }
 
     .block-container {
-        padding-top: 5rem;
+        padding: 0 !important;
+        max-width: 100% !important;
     }
 
-    .hero-title {
-        font-size: 48px;
-        font-weight: 900;
-        color: white;
-        line-height: 1.2;
+    .hero-full {
+        min-height: 100vh;
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+        background-position: center;
+        background-size: cover;
+        background-repeat: no-repeat;
+        position: relative;
+        padding: 30px;
+        box-sizing: border-box;
     }
 
-    .hero-title span {
-        color: #b56aff;
-    }
-
-    .hero-text {
-        color: #c5b5d9;
-        font-size: 18px;
-        line-height: 1.8;
+    .hero-content {
+        position: relative;
+        z-index: 2;
+        max-width: 1000px;
     }
 
     .hero-tag {
-        color: #c084fc;
-        letter-spacing: 3px;
+        color: #d7a5ff;
+        letter-spacing: 5px;
+        font-size: 15px;
         font-weight: bold;
+    }
+
+    .hero-title {
+        color: white;
+        font-size: clamp(38px, 6vw, 75px);
+        font-weight: 900;
+        line-height: 1.15;
+        margin: 25px 0;
+        text-shadow: 0 0 25px #8b35ff;
+    }
+
+    .hero-title span {
+        color: #bd78ff;
+    }
+
+    .hero-description {
+        color: #eeeeee;
+        font-size: 20px;
+        line-height: 1.7;
+    }
+
+    div.stButton {
+        display: flex;
+        justify-content: center;
+        margin-top: -130px;
+        position: relative;
+        z-index: 5;
     }
 
     div.stButton > button {
         background: linear-gradient(90deg,
-        #7026c9, #b44aff);
+        #7828d9, #bd65ff);
         color: white;
-        border: none;
-        border-radius: 12px;
-        padding: 15px 30px;
+        border: 1px solid #d5a4ff;
+        border-radius: 14px;
+        padding: 16px 45px;
+        font-size: 19px;
         font-weight: bold;
-        font-size: 18px;
+        box-shadow: 0 0 30px #8735ff;
+    }
+
+    div.stButton > button:hover {
+        background: #a64cff;
+        color: white;
+        border: 1px solid white;
     }
     </style>
     """, unsafe_allow_html=True)
 
-    left, right = st.columns([1.2, 0.8],
-                             vertical_alignment="center")
+    if image_base64:
+        st.markdown(f"""
+        <div class="hero-full"
+        style="background-image:
+        linear-gradient(
+        rgba(5,3,12,0.48),
+        rgba(5,3,12,0.72)
+        ),
+        url('data:image/jpeg;base64,{image_base64}');">
 
-    with left:
-        st.markdown("""
-        <div class="hero-tag">
-        ✦ YOUR PERSONAL AI FITNESS COACH
+            <div class="hero-content">
+
+                <div class="hero-tag">
+                ✦ YOUR PERSONAL AI FITNESS COACH ✦
+                </div>
+
+                <div class="hero-title">
+                TRANSFORM YOUR BODY
+                <br>
+                <span>WITH ARTIFICIAL INTELLIGENCE</span>
+                </div>
+
+                <div class="hero-description">
+                Train smarter. Eat better.
+                <br>
+                Track your calories and achieve your fitness goals.
+                </div>
+
+            </div>
         </div>
-
-        <div class="hero-title">
-        TRANSFORM YOUR BODY
-        <span>WITH AI</span>
-        </div>
-
-        <p class="hero-text">
-        Train smarter. Eat better.
-        Track your calories and achieve
-        your fitness goals with intelligence.
-        </p>
         """, unsafe_allow_html=True)
 
-        if st.button("START YOUR JOURNEY →"):
+    else:
+        st.error("Banner image not found!")
+
+    _, center, _ = st.columns([1, 2, 1])
+
+    with center:
+        if st.button("START YOUR JOURNEY →",
+                     use_container_width=True):
             st.session_state.show_dashboard = True
             st.rerun()
-
-    with right:
-        st.image("banner.jpg", use_container_width=True)
 
     st.stop()
 
 # ===== END LANDING PAGE =====
+
 
 
 def get_base64_image(image_file):
