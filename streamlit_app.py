@@ -29,6 +29,7 @@ TAB_BACKGROUNDS = {
     "Workouts": ["run_card.jpg", "assets/run_card.jpg"],
     "Steps": ["steps_card.jpg", "assets/steps_card.jpg"],
     "Water": ["water_card.jpg", "assets/water_card.jpg"],
+    "AI Coach": ["summary_card.jpg", "assets/summary_card.jpg"],
     "Summary": ["summary_card.jpg", "assets/summary_card.jpg"],
 }
 
@@ -41,6 +42,7 @@ defaults = {
     "steps": 0,
     "water": 0.0,
     "weight": 75,
+    "goal_choice": "Maintain Weight",
 }
 for k, v in defaults.items():
     if k not in st.session_state:
@@ -111,7 +113,7 @@ k4.metric("Remaining Balance", f"{remaining:,} kcal", f"Protein: {total_protein}
 
 st.divider()
 
-nav_cols = st.columns(6)
+nav_cols = st.columns(7)
 for i, tab_name in enumerate(TAB_BACKGROUNDS.keys()):
     label = f"● {tab_name}" if st.session_state.active_tab == tab_name else tab_name
     if nav_cols[i].button(label, key=f"nav_{tab_name}", use_container_width=True):
@@ -132,6 +134,7 @@ if current_tab == "Goal":
         goal = st.radio("Goal", ["Maintain Weight", "Lose Weight (-500 kcal)", "Gain Muscle (+500 kcal)"])
         if st.form_submit_button("Calculate Target"):
             st.session_state.weight = weight
+            st.session_state.goal_choice = goal
             bmr = (10 * weight + 6.25 * height - 5 * age + 5) if gender == "Male" else (10 * weight + 6.25 * height - 5 * age - 161)
             multipliers = {"Sedentary": 1.2, "Lightly active": 1.375, "Moderately active": 1.55, "Very active": 1.725, "Extra active": 1.9}
             tdee = bmr * multipliers[activity]
@@ -224,6 +227,67 @@ elif current_tab == "Water":
                 st.session_state.water = water_input
                 st.rerun()
 
+elif current_tab == "AI Coach":
+    st.subheader("AI Fitness & Nutrition Coach")
+    st.caption("Smart Macro Targets, Meal Split & Workout Plan tailored to your body metrics")
+
+    default_idx = 1 if "Lose" in st.session_state.goal_choice else 2 if "Gain" in st.session_state.goal_choice else 0
+    goal_type = st.selectbox("Select Your Fitness Goal", ["Maintain & Tone", "Lose Weight (Fat Loss)", "Gain Muscle (Hypertrophy)"], index=default_idx)
+
+    w = st.session_state.weight
+    cals = st.session_state.target_calories
+    protein_g = int(w * 2.1) if "Lose" in goal_type else int(w * 2.0) if "Gain" in goal_type else int(w * 1.6)
+    fats_g = int((cals * 0.25) / 9) if ("Lose" in goal_type or "Gain" in goal_type) else int((cals * 0.28) / 9)
+    carbs_g = int(max(cals - (protein_g * 4) - (fats_g * 9), 50) / 4)
+
+    st.markdown("### 1. Daily Recommended Macros")
+    m1, m2, m3, m4 = st.columns(4)
+    m1.metric("Daily Calories", f"{cals:,} kcal")
+    m2.metric("Protein", f"{protein_g} g", f"{protein_g * 4} kcal")
+    m3.metric("Carbohydrates", f"{carbs_g} g", f"{carbs_g * 4} kcal")
+    m4.metric("Healthy Fats", f"{fats_g} g", f"{fats_g * 9} kcal")
+
+    st.divider()
+    col_p1, col_p2 = st.columns(2)
+    with col_p1:
+        st.markdown("### 2. Recommended Workout Plan")
+        if "Lose" in goal_type:
+            st.info(
+                "**Fat Loss & Conditioning Split**\n\n"
+                "- **Day 1:** Upper Body Weights (45 min) + 20 min Incline Walk\n"
+                "- **Day 2:** HIIT Cardio & Core (35 min)\n"
+                "- **Day 3:** Lower Body Weights (45 min) + 15 min Cycling\n"
+                "- **Day 4:** Active Recovery (10,000 Steps)\n"
+                "- **Day 5:** Full Body Circuit (40 min)"
+            )
+        elif "Gain" in goal_type:
+            st.info(
+                "**Muscle Hypertrophy (Push / Pull / Legs)**\n\n"
+                "- **Day 1:** Push (Chest, Shoulders, Triceps) — 4x8-12 reps\n"
+                "- **Day 2:** Pull (Back, Biceps, Rear Delts) — 4x8-12 reps\n"
+                "- **Day 3:** Legs & Abs (Squats, Lunges, Calves) — 4x8-12 reps\n"
+                "- **Day 4:** Rest & Recovery\n"
+                "- **Day 5:** Upper / Lower Compound Strength"
+            )
+        else:
+            st.info(
+                "**Balanced Strength & Endurance**\n\n"
+                "- **Day 1:** Full Body Resistance Training (45 min)\n"
+                "- **Day 2:** Moderate Running / Cardio (30 min)\n"
+                "- **Day 3:** Upper Body & Core (45 min)\n"
+                "- **Day 4:** Lower Body & Mobility (45 min)"
+            )
+
+    with col_p2:
+        st.markdown("### 3. Smart Meal Distribution")
+        st.success(
+            f"**Daily Target: {protein_g}g Protein | {carbs_g}g Carbs | {fats_g}g Fats**\n\n"
+            f"- **Breakfast:** Eggs or Greek Yogurt + Oats (~{int(protein_g*0.25)}g P, {int(carbs_g*0.30)}g C)\n"
+            f"- **Lunch:** Chicken Breast / Lean Beef + Rice (~{int(protein_g*0.40)}g P, {int(carbs_g*0.45)}g C)\n"
+            f"- **Pre/Post Workout:** Whey Shake or Banana + Nuts (~{int(protein_g*0.15)}g P, {int(carbs_g*0.15)}g C)\n"
+            f"- **Dinner:** Tuna / Cottage Cheese + Salad & Olive Oil (~{int(protein_g*0.20)}g P, {int(carbs_g*0.10)}g C)"
+        )
+
 elif current_tab == "Summary":
     left, right = st.columns([1, 1.5])
     with left:
@@ -241,13 +305,3 @@ elif current_tab == "Summary":
         c3.metric("Calories Burned", f"{total_burned} kcal")
         c4.metric("Remaining Balance", f"{remaining} kcal")
         c5, c6, c7 = st.columns(3)
-        c5.metric("Total Protein", f"{total_protein} g")
-        c6.metric("Steps", f"{st.session_state.steps:,}")
-        c7.metric("Water", f"{st.session_state.water} L")
-        st.divider()
-        if st.button("Reset Day", use_container_width=True):
-            st.session_state.meals = []
-            st.session_state.workouts = []
-            st.session_state.steps = 0
-            st.session_state.water = 0.0
-            st.rerun()
