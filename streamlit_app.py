@@ -55,117 +55,107 @@ if not st.session_state.show_dashboard:
             "linear-gradient(180deg, #080711 0%, #140e29 100%);"
         )
 
-    st.markdown(f"""
-    <style>
-    /* إخفاء جميع قوائم وشرائط Streamlit */
-    #MainMenu, footer, header, [data-testid="stToolbar"], [data-testid="stDecoration"] {{
-        display: none !important;
-    }}
+    st.markdown(
+        f"""
+        <style>
+        #MainMenu, footer, header, [data-testid="stToolbar"], [data-testid="stDecoration"] {{
+            display: none !important;
+        }}
+        html, body, [data-testid="stAppViewContainer"], .stApp {{
+            height: 100vh !important;
+            width: 100vw !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            overflow: hidden !important;
+            {bg_style}
+            background-size: cover !important;
+            background-position: center center !important;
+            background-repeat: no-repeat !important;
+        }}
+        .block-container {{
+            height: 100vh !important;
+            max-width: 100% !important;
+            padding: 0 20px !important;
+            margin: 0 !important;
+            display: flex !important;
+            flex-direction: column !important;
+            justify-content: center !important;
+            align-items: center !important;
+        }}
+        .hero-content {{
+            text-align: center;
+            max-width: 950px;
+            margin-bottom: 30px;
+        }}
+        .hero-tag {{
+            display: inline-block;
+            background: rgba(168, 85, 247, 0.18);
+            border: 1px solid rgba(215, 165, 255, 0.45);
+            padding: 7px 20px;
+            border-radius: 999px;
+            color: #e2bfff;
+            letter-spacing: 3px;
+            font-size: clamp(11px, 2vw, 14px);
+            font-weight: bold;
+            backdrop-filter: blur(8px);
+        }}
+        .hero-title {{
+            color: #ffffff;
+            font-size: clamp(34px, 6.5vw, 76px);
+            font-weight: 900;
+            line-height: 1.12;
+            margin: 22px 0;
+            text-shadow: 0 0 30px rgba(139, 53, 255, 0.85);
+        }}
+        .hero-title span {{
+            color: #c084fc;
+        }}
+        .hero-description {{
+            color: #e2e8f0;
+            font-size: clamp(16px, 2.5vw, 21px);
+            line-height: 1.6;
+            max-width: 680px;
+            margin: 0 auto;
+        }}
+        div.stButton {{
+            display: flex;
+            justify-content: center;
+            width: 100%;
+        }}
+        div.stButton > button {{
+            background: linear-gradient(90deg, #7828d9, #bd65ff) !important;
+            color: white !important;
+            border: 1px solid #e0b8ff !important;
+            border-radius: 14px !important;
+            padding: 16px 42px !important;
+            font-size: 19px !important;
+            font-weight: 800 !important;
+            letter-spacing: 1px;
+            box-shadow: 0 0 35px rgba(135, 53, 255, 0.7) !important;
+            transition: all 0.3s ease !important;
+        }}
+        div.stButton > button:hover {{
+            background: linear-gradient(90deg, #9333ea, #d946ef) !important;
+            border-color: #ffffff !important;
+            transform: scale(1.03);
+            box-shadow: 0 0 45px rgba(189, 101, 255, 0.9) !important;
+        }}
+        </style>
 
-    /* جعل البانر يغطي الشاشة بالكامل 100% بدون هوامش */
-    html, body, [data-testid="stAppViewContainer"], .stApp {{
-        height: 100vh !important;
-        width: 100vw !important;
-        margin: 0 !important;
-        padding: 0 !important;
-        overflow: hidden !important;
-        {bg_style}
-        background-size: cover !important;
-        background-position: center center !important;
-        background-repeat: no-repeat !important;
-    }}
-
-    .block-container {{
-        height: 100vh !important;
-        max-width: 100% !important;
-        padding: 0 20px !important;
-        margin: 0 !important;
-        display: flex !important;
-        flex-direction: column !important;
-        justify-content: center !important;
-        align-items: center !important;
-    }}
-
-    .hero-content {{
-        text-align: center;
-        max-width: 950px;
-        margin-bottom: 30px;
-    }}
-
-    .hero-tag {{
-        display: inline-block;
-        background: rgba(168, 85, 247, 0.18);
-        border: 1px solid rgba(215, 165, 255, 0.45);
-        padding: 7px 20px;
-        border-radius: 999px;
-        color: #e2bfff;
-        letter-spacing: 3px;
-        font-size: clamp(11px, 2vw, 14px);
-        font-weight: bold;
-        backdrop-filter: blur(8px);
-    }}
-
-    .hero-title {{
-        color: #ffffff;
-        font-size: clamp(34px, 6.5vw, 76px);
-        font-weight: 900;
-        line-height: 1.12;
-        margin: 22px 0;
-        text-shadow: 0 0 30px rgba(139, 53, 255, 0.85);
-    }}
-
-    .hero-title span {{
-        color: #c084fc;
-    }}
-
-    .hero-description {{
-        color: #e2e8f0;
-        font-size: clamp(16px, 2.5vw, 21px);
-        line-height: 1.6;
-        max-width: 680px;
-        margin: 0 auto;
-    }}
-
-    /* تجميل زر الدخول في منتصف الشاشة */
-    div.stButton {{
-        display: flex;
-        justify-content: center;
-        width: 100%;
-    }}
-
-    div.stButton > button {{
-        background: linear-gradient(90deg, #7828d9, #bd65ff) !important;
-        color: white !important;
-        border: 1px solid #e0b8ff !important;
-        border-radius: 14px !important;
-        padding: 16px 42px !important;
-        font-size: 19px !important;
-        font-weight: 800 !important;
-        letter-spacing: 1px;
-        box-shadow: 0 0 35px rgba(135, 53, 255, 0.7) !important;
-        transition: all 0.3s ease !important;
-    }}
-
-    div.stButton > button:hover {{
-        background: linear-gradient(90deg, #9333ea, #d946ef) !important;
-        border-color: #ffffff !important;
-        transform: scale(1.03);
-        box-shadow: 0 0 45px rgba(189, 101, 255, 0.9) !important;
-    }}
-    </style>
-
-    <div class="hero-content">
-        <div class="hero-tag">✦ YOUR PERSONAL AI FITNESS COACH ✦</div>
-        <div class="hero-title">
-            TRANSFORM YOUR BODY<br>
-            <span>WITH ARTIFICIAL INTELLIGENCE</span>
+        <div class="hero-content">
+            <div class="hero-tag">✦ YOUR PERSONAL AI FITNESS COACH ✦</div>
+            <div class="hero-title">
+                TRANSFORM YOUR BODY<br>
+                <span>WITH ARTIFICIAL INTELLIGENCE</span>
+            </div>
+            <div class="hero-description">
+                Train smarter. Eat better.<br>
+                Track your calories and achieve your fitness goals.
+            </div>
         </div>
-        <div class="hero-description">
-            Train smarter. Eat better.<br>
-            Track your calories and achieve your fitness goals.
-        </div>
-    </div>
-    """, unsafe_allow_html=True)
+        """,
+        unsafe_allow_html=True,
+    )
 
     if st.button("START YOUR JOURNEY →"):
         st.session_state.show_dashboard = True
@@ -314,11 +304,3 @@ bg_path = find_asset(TAB_BACKGROUNDS[st.session_state.active_tab])
 inject_theme_css(bg_path)
 
 total_eaten = sum(m["calories"] for m in st.session_state.meals)
-total_protein = sum(m["protein"] for m in st.session_state.meals)
-total_burned = sum(w["burned"] for w in st.session_state.workouts)
-remaining = st.session_state.target_calories - total_eaten + total_burned
-
-st.markdown(
-    """
-    <div class="dash-header">
-        <div>
