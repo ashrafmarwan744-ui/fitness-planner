@@ -7,6 +7,15 @@ st.set_page_config(
     layout="wide",
     initial_sidebar_state="collapsed",
 )
+def get_base64_image(image_file):
+  if not image_file or not os.path.exists(image_file):
+    return None
+  try:
+    with open(image_file, "rb") as f:
+      return base64.b64encode(f.read()).decode()
+  except Exception:
+    return None
+
 
 
 # ===== FULL SCREEN FITNESS LANDING PAGE =====
@@ -157,15 +166,6 @@ if not st.session_state.show_dashboard:
 # ===== END LANDING PAGE =====
 
 
-
-def get_base64_image(image_file):
-  if not image_file or not os.path.exists(image_file):
-    return None
-  try:
-    with open(image_file, "rb") as f:
-      return base64.b64encode(f.read()).decode()
-  except Exception:
-    return None
 
 
 def find_asset(candidates):
