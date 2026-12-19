@@ -65,23 +65,7 @@ else:
         "linear-gradient(180deg, #080711 0%, #140e29 100%);"
     )
 
-# Prepare dashboard background based on active tab
-bg_path = find_asset(TAB_BACKGROUNDS[st.session_state.active_tab])
-encoded_bg = get_base64_image(bg_path)
-
-if encoded_bg:
-    app_bg_layer = (
-        f'linear-gradient(135deg, rgba(9, 8, 22, 0.86) 0%, rgba(18, 12, 38, 0.80) 50%, rgba(9, 8, 22, 0.92) 100%), '
-        f'url("data:image/jpeg;base64,{encoded_bg}")'
-    )
-else:
-    app_bg_layer = (
-        "radial-gradient(circle at 15% 15%, rgba(124, 58, 237, 0.25), transparent 45%),"
-        " radial-gradient(circle at 85% 20%, rgba(217, 70, 239, 0.16), transparent 40%),"
-        " linear-gradient(180deg, #0b0a1a 0%, #120f26 100%)"
-    )
-
-# Inject all CSS styles (Hero Banner + Dashboard)
+# Inject all CSS styles
 st.markdown(
     f"""
     <style>
@@ -92,11 +76,9 @@ st.markdown(
         visibility: hidden;
     }}
     .stApp {{
-        background-image: {app_bg_layer};
-        background-size: cover;
-        background-position: center center;
-        background-attachment: fixed;
-        background-repeat: no-repeat;
+        background: radial-gradient(circle at 15% 15%, rgba(124, 58, 237, 0.22), transparent 45%),
+                    radial-gradient(circle at 85% 20%, rgba(217, 70, 239, 0.14), transparent 40%),
+                    linear-gradient(180deg, #080711 0%, #120f26 100%);
         color: #f3f4f6;
     }}
     .block-container {{
@@ -105,7 +87,7 @@ st.markdown(
         max-width: 1280px;
     }}
 
-    /* Full-Screen Top Hero Banner */
+    /* Top Full-Screen Hero Banner */
     .hero-banner {{
         width: 100%;
         min-height: 92vh;
@@ -180,9 +162,8 @@ st.markdown(
         align-items: center;
         flex-wrap: wrap;
         gap: 14px;
-        background: rgba(20, 17, 42, 0.72);
+        background: rgba(20, 17, 42, 0.78);
         backdrop-filter: blur(14px);
-        -webkit-backdrop-filter: blur(14px);
         border: 1px solid rgba(168, 85, 247, 0.30);
         border-radius: 18px;
         padding: 18px 24px;
@@ -207,10 +188,9 @@ st.markdown(
         border-radius: 999px;
         font-size: 13px;
         font-weight: 700;
-        white-space: nowrap;
     }}
     .kpi-card {{
-        background: rgba(22, 19, 46, 0.72);
+        background: rgba(22, 19, 46, 0.78);
         backdrop-filter: blur(12px);
         border: 1px solid rgba(168, 85, 247, 0.28);
         border-radius: 16px;
@@ -234,8 +214,20 @@ st.markdown(
         color: #d8b4fe;
         margin-top: 6px;
     }}
+    .visual-card {{
+        border-radius: 20px;
+        overflow: hidden;
+        border: 1px solid rgba(168, 85, 247, 0.4);
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+        margin-bottom: 16px;
+        background: #14112a;
+    }}
+    .visual-card img {{
+        width: 100%;
+        display: block;
+    }}
     div[data-testid="stForm"], .stForm {{
-        background: rgba(20, 17, 42, 0.72) !important;
+        background: rgba(20, 17, 42, 0.78) !important;
         backdrop-filter: blur(14px) !important;
         border: 1px solid rgba(168, 85, 247, 0.28) !important;
         border-radius: 16px !important;
@@ -270,18 +262,29 @@ st.markdown(
         <a href="#dashboard-start" class="scroll-btn">START YOUR JOURNEY ↓</a>
     </div>
 
-    <!-- Scroll Target -->
     <div id="dashboard-start"></div>
     """,
     unsafe_allow_html=True,
 )
 
-# Dashboard Section
+
+def render_tab_card(tab_key):
+    img_path = find_asset(TAB_BACKGROUNDS[tab_key])
+    img_b64 = get_base64_image(img_path)
+    if img_b64:
+        st.markdown(
+            f'<div class="visual-card"><img src="data:image/jpeg;base64,{img_b64}" alt="{tab_key} Card"></div>',
+            unsafe_allow_html=True,
+        )
+
+
+# Calculate Totals
 total_eaten = sum(m["calories"] for m in st.session_state.meals)
 total_protein = sum(m["protein"] for m in st.session_state.meals)
 total_burned = sum(w["burned"] for w in st.session_state.workouts)
 remaining = st.session_state.target_calories - total_eaten + total_burned
 
+# Header
 st.markdown(
     """
     <div class="dash-header">
@@ -295,6 +298,7 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
+# Top KPI Row
 k1, k2, k3, k4 = st.columns(4)
 with k1:
     st.markdown(
@@ -317,3 +321,5 @@ with k4:
         unsafe_allow_html=True,
     )
 
+# Navigation Tabs
+nav_cols = st.columns(6)
